@@ -1,0 +1,50 @@
+{% extends 'catalogo/base.html' %}
+{% load static %}
+
+{% block title %}Contacto | Ferretería{% endblock %}
+{% block body_class %}secondary-page contact-page{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'catalogo/css/secondary.css' %}?v=5">
+{% endblock %}
+{% block main_class %}secondary-main contact-main{% endblock %}
+
+{% block content %}
+<section class="precision-card product-form-card" aria-labelledby="contact-title">
+    <p class="secondary-eyebrow"><span></span> Estamos para ayudarte</p>
+    <h1 id="contact-title">Contacto</h1>
+    <p class="secondary-lead">Tu nombre y mensaje aparecerán públicamente en Opiniones, al final de Inicio. Tu correo se mantendrá privado y solo se usará para responderte.</p>
+    <p class="secondary-lead" aria-live="polite">
+        Has visitado esta página {{ visitas_contacto }} vez{{ visitas_contacto|pluralize }} en esta sesión.
+    </p>
+
+    <form method="post" action="{% url 'contacto_cliente' %}" class="secondary-form">
+        {% csrf_token %}
+        {% for error in form.non_field_errors %}
+            <p class="text-danger" role="alert">{{ error }}</p>
+        {% endfor %}
+
+        <div class="secondary-field">
+            <label for="{{ form.nombre.id_for_label }}">Nombre</label>
+            {{ form.nombre }}
+            {% for error in form.nombre.errors %}<div class="text-danger" role="alert">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="secondary-field">
+            <label for="{{ form.correo.id_for_label }}">Correo electrónico</label>
+            {{ form.correo }}
+            {% for error in form.correo.errors %}<div class="text-danger" role="alert">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="secondary-field">
+            <label for="{{ form.mensaje.id_for_label }}">Mensaje</label>
+            {{ form.mensaje }}
+            {% for error in form.mensaje.errors %}<div class="text-danger" role="alert">{{ error }}</div>{% endfor %}
+        </div>
+
+        <div class="secondary-form__actions">
+            <button type="submit" class="secondary-button secondary-button--primary">
+                <i class="bi bi-send" aria-hidden="true"></i> Enviar mensaje
+            </button>
+            <a href="{% url 'lista_productos' %}" class="secondary-button secondary-button--quiet">Volver al catálogo</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

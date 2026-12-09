@@ -1,0 +1,90 @@
+{% extends 'catalogo/base.html' %}
+{% load static %}
+
+{% block title %}Informe del catálogo | Ferretería{% endblock %}
+{% block body_class %}stock-report-page{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'catalogo/css/stock_report.css' %}?v=2">
+{% endblock %}
+
+{% block content %}
+<header class="stock-report-heading">
+	<div>
+		<p class="stock-report-eyebrow"><i class="bi bi-journal-text" aria-hidden="true"></i> Informe · Catálogo</p>
+		<h1>Historial de cambios</h1>
+		<p>Altas, ediciones, eliminaciones y ajustes de stock por ventas.</p>
+	</div>
+	<a class="stock-report-back" href="{% url 'lista_productos' %}">
+		<i class="bi bi-arrow-left" aria-hidden="true"></i> Volver al catálogo
+	</a>
+</header>
+
+<section class="stock-report-card" aria-labelledby="catalog-report-heading">
+	<div class="stock-report-card__header">
+		<div>
+			<h2 id="catalog-report-heading">Actividad del catálogo</h2>
+			<p>{{ total_cambios }} cambio{{ total_cambios|pluralize }} registrado{{ total_cambios|pluralize }}</p>
+		</div>
+	</div>
+
+	<div class="table-responsive">
+		<table class="stock-report-table">
+			<caption class="visually-hidden">Cambios realizados al catálogo, ordenados del más reciente al más antiguo</caption>
+			<thead>
+				<tr>
+					<th scope="col">Fecha</th>
+					<th scope="col">Acción</th>
+					<th scope="col">Producto</th>
+					<th scope="col">Detalle del cambio</th>
+					<th scope="col">Usuario</th>
+				</tr>
+			</thead>
+			<tbody>
+				{% for cambio in pagina %}
+				<tr>
+					<td>{{ cambio.fecha|date:"d/m/Y H:i" }}</td>
+					<td>
+						<span class="badge {% if cambio.accion == 'crear' %}text-bg-success{% elif cambio.accion == 'eliminar' %}text-bg-danger{% elif cambio.accion == 'venta' %}text-bg-warning{% else %}text-bg-primary{% endif %}">
+							{{ cambio.get_accion_display }}
+						</span>
+					</td>
+					<th scope="row"><span class="stock-report-product">{{ cambio.nombre_producto }}</span></th>
+					<td>
+						<ul class="mb-0 ps-3">
+							{% for detalle in cambio.detalles %}
+							<li><strong>{{ detalle.campo }}:</strong> {{ detalle.anterior }} → {{ detalle.nuevo }}</li>
+							{% empty %}
+							<li>Sin diferencias registradas</li>
+							{% endfor %}
+						</ul>
+					</td>
+					<td>{{ cambio.usuario_nombre }}</td>
+				</tr>
+				{% empty %}
+				<tr>
+					<td class="stock-report-empty" colspan="5">
+						<i class="bi bi-journal-check" aria-hidden="true"></i>
+						<strong>Aún no hay cambios registrados</strong>
+						<span>Las próximas modificaciones del catálogo aparecerán aquí.</span>
+					</td>
+				</tr>
+				{% endfor %}
+			</tbody>
+		</table>
+	</div>
+
+	{% if pagina.has_other_pages %}
+	<nav class="p-3" aria-label="Paginación del informe">
+		<ul class="pagination justify-content-center mb-0">
+			{% if pagina.has_previous %}
+			<li class="page-item"><a class="page-link" href="?page={{ pagina.previous_page_number }}">Anterior</a></li>
+			{% endif %}
+			<li class="page-item disabled"><span class="page-link">Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span></li>
+			{% if pagina.has_next %}
+			<li class="page-item"><a class="page-link" href="?page={{ pagina.next_page_number }}">Siguiente</a></li>
+			{% endif %}
+		</ul>
+	</nav>
+	{% endif %}
+</section>
+{% endblock %}
