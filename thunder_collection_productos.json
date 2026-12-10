@@ -1,0 +1,347 @@
+{
+  "client": "Thunder Client",
+  "collectionName": "API Productos JWT",
+  "dateExported": "2026-12-10T04:50:00.000Z",
+  "version": "1.1",
+  "folders": [],
+  "requests": [
+    {
+      "_id": "35a4b95d-8406-4b3b-bd36-7b6e74bf0001",
+      "colId": "35a4b95d-8406-4b3b-bd36-7b6e74bf0000",
+      "containerId": "",
+      "name": "[200] Obtener tokens JWT (copiar access y refresh)",
+      "url": "http://127.0.0.1:8000/api/token/",
+      "method": "POST",
+      "sortNum": 1000,
+      "created": "2026-12-10T04:50:00.000Z",
+      "modified": "2026-12-10T04:50:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json",
+          "isDisabled": false
+        }
+      ],
+      "params": [],
+      "tests": [],
+      "auth": {
+        "type": "none"
+      },
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}"
+      }
+    },
+    {
+      "_id": "35a4b95d-8406-4b3b-bd36-7b6e74bf0002",
+      "colId": "35a4b95d-8406-4b3b-bd36-7b6e74bf0000",
+      "containerId": "",
+      "name": "[200] Refrescar tokens (actualizar accessToken y refreshToken)",
+      "url": "http://127.0.0.1:8000/api/token/refresh/",
+      "method": "POST",
+      "sortNum": 2000,
+      "created": "2026-12-10T04:50:00.000Z",
+      "modified": "2026-12-10T04:50:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json",
+          "isDisabled": false
+        }
+      ],
+      "params": [],
+      "tests": [],
+      "auth": {
+        "type": "none"
+      },
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"refresh\": \"{{refreshToken}}\"\n}"
+      }
+    },
+    {
+      "_id": "35a4b95d-8406-4b3b-bd36-7b6e74bf0003",
+      "colId": "35a4b95d-8406-4b3b-bd36-7b6e74bf0000",
+      "containerId": "",
+      "name": "[200] GET listado público",
+      "url": "http://127.0.0.1:8000/api/productos/",
+      "method": "GET",
+      "sortNum": 3000,
+      "created": "2026-12-10T04:50:00.000Z",
+      "modified": "2026-12-10T04:50:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [],
+      "auth": {
+        "type": "none"
+      }
+    },
+    {
+      "_id": "35a4b95d-8406-4b3b-bd36-7b6e74bf0004",
+      "colId": "35a4b95d-8406-4b3b-bd36-7b6e74bf0000",
+      "containerId": "",
+      "name": "[200] GET detalle existente",
+      "url": "http://127.0.0.1:8000/api/productos/{{productoId}}/",
+      "method": "GET",
+      "sortNum": 4000,
+      "created": "2026-12-10T04:50:00.000Z",
+      "modified": "2026-12-10T04:50:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [],
+      "auth": {
+        "type": "none"
+      }
+    },
+    {
+      "_id": "35a4b95d-8406-4b3b-bd36-7b6e74bf0005",
+      "colId": "35a4b95d-8406-4b3b-bd36-7b6e74bf0000",
+      "containerId": "",
+      "name": "[404] GET detalle inexistente",
+      "url": "http://127.0.0.1:8000/api/productos/999999999/",
+      "method": "GET",
+      "sortNum": 5000,
+      "created": "2026-12-10T04:50:00.000Z",
+      "modified": "2026-12-10T04:50:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [],
+      "auth": {
+        "type": "none"
+      }
+    },
+    {
+      "_id": "35a4b95d-8406-4b3b-bd36-7b6e74bf0006",
+      "colId": "35a4b95d-8406-4b3b-bd36-7b6e74bf0000",
+      "containerId": "",
+      "name": "[201] POST producto válido",
+      "url": "http://127.0.0.1:8000/api/productos/",
+      "method": "POST",
+      "sortNum": 6000,
+      "created": "2026-12-10T04:50:00.000Z",
+      "modified": "2026-12-10T04:50:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json",
+          "isDisabled": false
+        }
+      ],
+      "params": [],
+      "tests": [],
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{accessToken}}",
+        "bearerPrefix": "Bearer"
+      },
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"nombre\": \"Producto Thunder Client\",\n  \"categoria\": \"Herramientas\",\n  \"precio\": 15000,\n  \"stock\": 5\n}"
+      }
+    },
+    {
+      "_id": "35a4b95d-8406-4b3b-bd36-7b6e74bf0007",
+      "colId": "35a4b95d-8406-4b3b-bd36-7b6e74bf0000",
+      "containerId": "",
+      "name": "[400] POST producto inválido (precio negativo)",
+      "url": "http://127.0.0.1:8000/api/productos/",
+      "method": "POST",
+      "sortNum": 7000,
+      "created": "2026-12-10T04:50:00.000Z",
+      "modified": "2026-12-10T04:50:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json",
+          "isDisabled": false
+        }
+      ],
+      "params": [],
+      "tests": [],
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{accessToken}}",
+        "bearerPrefix": "Bearer"
+      },
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"nombre\": \"Producto inválido\",\n  \"categoria\": \"Herramientas\",\n  \"precio\": -1,\n  \"stock\": 5\n}"
+      }
+    },
+    {
+      "_id": "35a4b95d-8406-4b3b-bd36-7b6e74bf0008",
+      "colId": "35a4b95d-8406-4b3b-bd36-7b6e74bf0000",
+      "containerId": "",
+      "name": "[200] PUT actualizar producto",
+      "url": "http://127.0.0.1:8000/api/productos/{{productoCreadoId}}/",
+      "method": "PUT",
+      "sortNum": 8000,
+      "created": "2026-12-10T04:50:00.000Z",
+      "modified": "2026-12-10T04:50:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json",
+          "isDisabled": false
+        }
+      ],
+      "params": [],
+      "tests": [],
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{accessToken}}",
+        "bearerPrefix": "Bearer"
+      },
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"nombre\": \"Producto Thunder actualizado\",\n  \"categoria\": \"Herramientas\",\n  \"precio\": 16000,\n  \"stock\": 4\n}"
+      }
+    },
+    {
+      "_id": "35a4b95d-8406-4b3b-bd36-7b6e74bf0009",
+      "colId": "35a4b95d-8406-4b3b-bd36-7b6e74bf0000",
+      "containerId": "",
+      "name": "[200] PATCH actualizar stock",
+      "url": "http://127.0.0.1:8000/api/productos/{{productoCreadoId}}/",
+      "method": "PATCH",
+      "sortNum": 9000,
+      "created": "2026-12-10T04:50:00.000Z",
+      "modified": "2026-12-10T04:50:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json",
+          "isDisabled": false
+        }
+      ],
+      "params": [],
+      "tests": [],
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{accessToken}}",
+        "bearerPrefix": "Bearer"
+      },
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"stock\": 7\n}"
+      }
+    },
+    {
+      "_id": "35a4b95d-8406-4b3b-bd36-7b6e74bf0010",
+      "colId": "35a4b95d-8406-4b3b-bd36-7b6e74bf0000",
+      "containerId": "",
+      "name": "[204] DELETE producto creado",
+      "url": "http://127.0.0.1:8000/api/productos/{{productoCreadoId}}/",
+      "method": "DELETE",
+      "sortNum": 10000,
+      "created": "2026-12-10T04:50:00.000Z",
+      "modified": "2026-12-10T04:50:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [],
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{accessToken}}",
+        "bearerPrefix": "Bearer"
+      }
+    },
+    {
+      "_id": "35a4b95d-8406-4b3b-bd36-7b6e74bf0011",
+      "colId": "35a4b95d-8406-4b3b-bd36-7b6e74bf0000",
+      "containerId": "",
+      "name": "[401] POST sin token",
+      "url": "http://127.0.0.1:8000/api/productos/",
+      "method": "POST",
+      "sortNum": 11000,
+      "created": "2026-12-10T04:50:00.000Z",
+      "modified": "2026-12-10T04:50:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json",
+          "isDisabled": false
+        }
+      ],
+      "params": [],
+      "tests": [],
+      "auth": {
+        "type": "none"
+      },
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"nombre\": \"Debe rechazarse\",\n  \"categoria\": \"Herramientas\",\n  \"precio\": 100,\n  \"stock\": 1\n}"
+      }
+    },
+    {
+      "_id": "35a4b95d-8406-4b3b-bd36-7b6e74bf0012",
+      "colId": "35a4b95d-8406-4b3b-bd36-7b6e74bf0000",
+      "containerId": "",
+      "name": "[401] PUT sin token",
+      "url": "http://127.0.0.1:8000/api/productos/{{productoCreadoId}}/",
+      "method": "PUT",
+      "sortNum": 12000,
+      "created": "2026-12-10T04:50:00.000Z",
+      "modified": "2026-12-10T04:50:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json",
+          "isDisabled": false
+        }
+      ],
+      "params": [],
+      "tests": [],
+      "auth": {
+        "type": "none"
+      },
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"nombre\": \"No autorizado\",\n  \"categoria\": \"Herramientas\",\n  \"precio\": 100,\n  \"stock\": 1\n}"
+      }
+    },
+    {
+      "_id": "35a4b95d-8406-4b3b-bd36-7b6e74bf0013",
+      "colId": "35a4b95d-8406-4b3b-bd36-7b6e74bf0000",
+      "containerId": "",
+      "name": "[401] PATCH sin token",
+      "url": "http://127.0.0.1:8000/api/productos/{{productoCreadoId}}/",
+      "method": "PATCH",
+      "sortNum": 13000,
+      "created": "2026-12-10T04:50:00.000Z",
+      "modified": "2026-12-10T04:50:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json",
+          "isDisabled": false
+        }
+      ],
+      "params": [],
+      "tests": [],
+      "auth": {
+        "type": "none"
+      },
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"stock\": 0\n}"
+      }
+    },
+    {
+      "_id": "35a4b95d-8406-4b3b-bd36-7b6e74bf0014",
+      "colId": "35a4b95d-8406-4b3b-bd36-7b6e74bf0000",
+      "containerId": "",
+      "name": "[401] DELETE sin token",
+      "url": "http://127.0.0.1:8000/api/productos/{{productoCreadoId}}/",
+      "method": "DELETE",
+      "sortNum": 14000,
+      "created": "2026-12-10T04:50:00.000Z",
+      "modified": "2026-12-10T04:50:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [],
+      "auth": {
+        "type": "none"
+      }
+    }
+  ]
+}

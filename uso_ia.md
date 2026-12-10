@@ -1,142 +1,46 @@
-# Registro del Uso de IA - Evaluación Sumativa 2
+# Registro del Uso de IA - Evaluación Sumativa 4
 
 **Asignatura:** Programación Back End
 **Estudiante:** Jean La Torre
 
 ---
-### Parte 1
-### 1. Creación del Modelo Producto (Etapa 1)
-- **Prompt textual:**
-  > En mi app Django 'catalogo', edita el archivo 'catalogo/models.py' para definir el modelo 'Producto' con los siguientes campos:
-  > - nombre: CharField (max_length=150)
-  > - categoria: CharField (max_length=100)
-  > - precio: IntegerField
-  > - stock: IntegerField
-  > - imagen: URLField (max_length=500, blank=True, null=True)
-  > Incluye el método __str__ devolviendo f"{self.nombre} - ${self.precio}".
-- **Resumen de la respuesta:**
-  La IA me generó la estructura de la clase `Producto` heredando de `models.Model` con los tipos de datos requeridos para la base de datos de la ferretería.
-- **Usó o modificó antes de integrarla:**
-  Se integró directamente en `catalogo/models.py` sin modificaciones.
-
----
-
-### 2. Registro del Modelo en Django Admin (Etapa 2)
-- **Prompt textual:**
-  > En mi app Django 'catalogo', edita 'catalogo/admin.py' para registrar el modelo 'Producto'. 
-  > Usa la clase 'ProductoAdmin' con:
-  > - list_display mostrando 'id', 'nombre', 'categoria', 'precio' y 'stock'
-  > - search_fields por 'nombre' y 'categoria'
-  > - list_filter por 'categoria'
-- **Resumen de la respuesta:**
-  La IA configuró la clase `ProductoAdmin` en `admin.py` con filtros laterales por categoría, barra de búsqueda y columnas personalizadas para el panel de administración.
-- **Usó o modificó antes de integrarla:**
-  Se integró directamente sin modificaciones.
-
----
-
-### 3. Generación de Fixture JSON (Etapa 3)
-- **Prompt textual:**
-  > Genera una fixture JSON de Django para el modelo 'catalogo.producto' con 40 productos de ferreteria chilenos realistas. 
-  > Campos: nombre (string), categoria (string: Herramientas, Materiales, Electricidad, Gasfitería, Pinturas), precio (int, entre 1000 y 150000), stock (int, entre 0 y 50, donde al menos 8 productos tengan stock 0) e imagen (URL de Unsplash o similar).
-  > Formato: lista de objetos con 'model', 'pk' (del 1 al 40) y 'fields', lista para cargar directamente con 'loaddata'.
-- **Resumen de la respuesta:**
-  La IA generó una lista JSON con 40 productos de ferretería formateados correctamente para Django.
-- **Usó o modificó antes de integrarla:**
-  Se guardó en `catalogo/fixtures/productos.json` y se cargó a SQLite usando el comando `python manage.py loaddata catalogo/fixtures/productos.json`.
-
----
-
-### 4. Consultas ORM y Vistas Básicas (Etapa 3)
-- **Prompt textual:**
-  > En mi proyecto Django, modifica 'catalogo/views.py' para reemplazar la lectura manual del archivo JSON por consultas ORM a la base de datos SQLite:
-  > 1. Importa el modelo 'Producto' desde '.models' y 'Q' desde 'django.db.models'.
-  > 2. En la vista 'lista_productos':
-  >    - Si existe un parámetro 'q' en request.GET, filtra los productos usando Producto.objects.filter() buscando por nombre o categoría (icontains).
-  >    - Si no hay parámetro 'q', obtiene todos los productos con Producto.objects.all().
-  >    - Calcula 'total_registros' usando .count() y 'con_stock' usando .filter(stock__gt=0).count().
-  >    - Pasa 'productos', 'total_registros', 'con_stock' y 'query' al template 'catalogo/lista.html'.
-  > 3. En 'detalle_producto', utiliza 'get_object_or_404(Producto, id=producto_id)' para obtener el producto desde la base de datos.
-- **Resumen de la respuesta:**
-  La IA reestructuró `views.py` para consultar la base de datos `db.sqlite3` mediante el ORM de Django en lugar de usar datos estáticos.
-- **Usó o modificó antes de integrarla:**
-  Se integró directamente sin modificaciones
-
----
-
-### 5. Sincronización del Carrito con la Base de Datos y Corrección 404 (Etapa 3)
-- **Prompt textual:**
-  > Tengo dos problemas en mi app Django 'catalogo' tras migrar a SQLite:
-  > 1. Algunos productos en el carrito dan 404 porque quedaron IDs antiguas guardadas.
-  > 2. El stock se descuenta en la interfaz con JS pero no se actualiza en la base de datos SQLite.
-  > 
-  >  realiza lo siguiente:
-  > 1. En 'views.py', crea una vista 'procesar_compra(request)' que reciba los IDs y cantidades compradas desde el carrito, reste la cantidad al atributo 'stock' del producto en la BD y ejecute 'producto.save()'.
-  > 2. Registra la vista 'procesar_compra' en 'catalogo/urls.py'.
-  > 3. En el script del carrito, actualiza la función de 'Finalizar Compra' para enviar una petición POST a 'procesar_compra' con el token CSRF.
-  > 4. Asegúrate de que los enlaces usen {% url 'detalle_producto' producto.id %}.
-- **Resumen de la respuesta:**
-  La IA implementó la vista backend para procesar compras y actualizar dinámicamente el stock en la base de datos, además de corregir las etiquetas de URL en la plantilla.
-- **Usó o modificó antes de integrarla:**
- Se integró directamente sin modificaciones
 
 
+ ## Bitácora de uso de IA - API REST de productos
 
----
+ Este registro resume el trabajo solicitado para las etapas 0 a 4. Las pruebas automatizadas indicadas se ejecutaron contra la base de pruebas de Django; no equivalen a una ejecución manual en Thunder Client.
 
-### 6. Edición y Eliminación de Productos 
-- **Prompt textual:**
-  > Tengo dos problemas en mi app Django 'catalogo' al editar y eliminar productos desde la interfaz web:
-  > 1. Al presionar 'Editar', el formulario muestra el precio y stock antiguos en vez de los valores reales de la BD SQLite.
-  > 2. El botón 'Eliminar' de la web no borra el registro en la base de datos y al presionar de nuevo da 404.
-  > 
-  > Realiza lo siguiente:
-  > 1. En 'views.py', crea/actualiza 'editar_producto(request, producto_id)' para actualizar 'precio', 'stock', etc., con 'producto.save()'.
-  > 2. En 'views.py', crea/actualiza 'eliminar_producto(request, producto_id)' ejecutando 'producto.delete()'.
-  > 3. En 'catalogo/urls.py', asegura que las rutas existan para ambas vistas.
-  > 4. En los templates/modales HTML, asegura que los inputs usen value="{{ producto.precio }}" y value="{{ producto.stock }}", y que el borrado envíe un POST con {% csrf_token %}.
-- **Resumen de la respuesta:**
-  La IA vinculó los formularios de la interfaz con los métodos .save() y .delete() del ORM de Django y corrigió la carga de valores en los campos de edición.
-- **Usó o modificó antes de integrarla:**
-  Se integró directamente sin modificaciones.---
+ ### Etapa 0: Configuración de Django REST Framework
 
+ - **Prompts clave:** “Revisa el modelo principal de mi ferretería y dime si tiene los campos nombre, categoria, precio y stock” y “Crea un Serializer en Django REST Framework para mi modelo Producto y las vistas/rutas para GET /api/productos/ y el detalle, respondiendo en JSON”.
+ - **Respuesta de la IA:** Detectó que DRF no estaba instalado y añadió la dependencia, registró `rest_framework`, creó `ProductoSerializer` y preparó las vistas y rutas iniciales de la API.
+ - **Validé o ajusté manualmente:** Revisé el modelo `Producto` y confirmé que ya contenía `nombre`, `categoria`, `precio` y `stock`. La base local tenía 42 productos y el fixture disponible contenía 40, por lo que no era necesario volver a poblarla. Después comprobé la instalación y ejecuté `python manage.py check`.
 
+ ### Etapa 1: Lectura pública con GET
 
+ - **Prompt clave (foco de la solicitud anterior):** “GET /api/productos/ (listado, 200) y GET /api/productos// (detalle, 200 o 404) respondiendo en JSON”.
+ - **Respuesta de la IA:** Implementó `GET /api/productos/` y `GET /api/productos/<id>/` con vistas genéricas de DRF. Las lecturas quedaron públicas.
+ - **Validé o ajusté manualmente:** Revisé las rutas en `catalogo/api_urls.py` y confirmé que el detalle requiere un ID en la URL. Ejecuté las pruebas de listado, detalle y no encontrado: las tres respondieron con los códigos y el tipo JSON esperados.
 
+ ### Etapa 2: CRUD y validaciones
 
-### 6. Edición y Eliminación de Productos 
-- **Prompt textual:**
-  > Tengo dos problemas en mi app Django 'catalogo' al editar y eliminar productos desde la interfaz web:
-  > 1. Al presionar 'Editar', el formulario muestra el precio y stock antiguos en vez de los valores reales de la BD SQLite.
-  > 2. El botón 'Eliminar' de la web no borra el registro en la base de datos y al presionar de nuevo da 404.
-  
-- **Resumen de la respuesta:**
-  La IA vinculó los formularios de la interfaz con los métodos .save() y .delete() del ORM de Django y corrigió la carga de valores en los campos de edición.
-- **Usó o modificó antes de integrarla:**
-  Se integró directamente sin modificaciones.
+ - **Prompt clave:** “Agrega las operaciones POST, PUT/PATCH y DELETE, y validaciones en el serializer para rechazar datos inválidos con código 400, como precio o stock negativos o campos vacíos”.
+ - **Respuesta de la IA:** Amplió las vistas para crear, actualizar y eliminar. El serializer rechaza valores negativos en `precio` y `stock`, y los campos requeridos vacíos.
+ - **Validé o ajusté manualmente:** Confirmé que `PATCH` permite omitir campos no modificados y que las operaciones usan la misma validación. Ejecuté pruebas de creación, actualización, eliminación y entradas inválidas; los casos inválidos devolvieron `400`.
 
+ ### Etapa 3: JWT, rotación, blacklist y permisos por método
 
+ - **Prompt clave:** “Configura djangorestframework-simplejwt en mi proyecto con las rutas POST /api/token/ y POST /api/token/refresh/. Haz que los métodos GET sigan siendo públicos y que POST, PUT, PATCH y DELETE exijan JWT válido (devolviendo 401 sin token). Dame también recomendaciones de seguridad concretas”.
+ - **Respuesta de la IA:** Configuró SimpleJWT con access de 5 minutos, refresh de 1 día, rotación y blacklist. Añadió una regla que permite métodos seguros sin autenticación y exige usuario autenticado para escritura.
+ - **Validé o ajusté manualmente:** Revisé que `SAFE_METHODS` deja GET público y que las rutas token usan SimpleJWT. Se aplicaron las migraciones de blacklist. Las pruebas verificaron emisión/rotación de tokens, rechazo del refresh reutilizado, `401` para escrituras sin token y acceso público de GET. También se ejecutaron `python manage.py check` y `python manage.py migrate --check`.
+ - **Decisión técnica pendiente de considerar:** El permiso implementado acepta cualquier usuario con JWT válido para escribir; si solo personal autorizado debe modificar el catálogo, habrá que añadir una regla de rol, por ejemplo `is_staff`.
 
+ ### Etapa 4: Colección Thunder Client y registro de pruebas
 
+ - **Prompt clave:** “Genera una colección exportable en formato JSON compatible con Thunder Client” para probar token, refresh, GET, CRUD y los códigos esperados, guardada como `thunder_collection_productos.json`.
+ - **Respuesta de la IA:** Generó la colección con 14 requests, incluyendo llamadas autenticadas y casos de escritura sin token. También creó una guía de `curl.exe` para PowerShell.
+ - **Validé o ajusté manualmente:** Comprobé que el archivo es JSON válido y que contiene 14 requests con IDs únicos. La colección usa variables `username`, `password`, `accessToken`, `refreshToken`, `productoId` y `productoCreadoId`; hay que configurarlas en el entorno activo de Thunder Client y actualizar los dos tokens después de cada refresh rotado.
+ - **Registro de pruebas:** Se creó [pruebas_api.md](./pruebas_api.md) con la matriz de casos, los códigos esperados y una lista de verificación para importar y ejecutar la colección.
+ - **Estado manual:** La importación y ejecución desde la interfaz de Thunder Client siguen pendientes. La guía de PowerShell usa `curl.exe` explícitamente y `ConvertTo-Json -Compress` para reducir problemas con el alias y el escapado de comillas; no se registró aquí una ejecución real que haya fallado por comillas. Las pruebas automatizadas usan una base aislada. Para la ejecución manual, eliminar el producto creado al finalizar y confirmar que su detalle devuelve `404`.
 
-
-
-
-
-
-
-
-
-### Parte 2
-Al realizar esta segunda evaluación volví a apoyarme en la IA para agilizar varios procesos como la migración
- de mi página pasando ademas de la lectura de archivos estáticos JSON que tenía en la evaluacion 1 a una base
- de datos SQLite administrada con el ORM de Django. Le pedí a la IA que me generara la estructura del modelo
- Producto en models.py con sus tipos de datos y la configuración del archivo admin.py para tener un panel de
- administración con búsquedas y filtros por categoría, lo cual me funciono sin la necesidad de modificar. También
- le pedí la lista de 40 productos en formato de fixture JSON con el prompt que dejo al final del pdf asi para 
-no hacerlo a mano y cargarlos con el comando "python manage.py loaddata catalogo/fixtures/productos.json" 
-segun la ia  además de actualizar las vistas para cambiar la lectura manual del JSON por consultas con el ORM.
-
-Aunque durante el desarrollo tuve varios errores menores que tuve que solucionar. Por ejemplo, al cargar la fixture
- porque la ruta del archivo estaba errónea, además de errores de la misma página por las antiguas IDs, aunque
- lo más tardado fue hacer los productos a mano debido a las imágenes.
+ ## Reflexión personal
