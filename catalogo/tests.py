@@ -56,6 +56,48 @@ class ProductoAPITests(TestCase):
             precio=25000,
             stock=5,
         )
+        get_user_model().objects.create_user(
+            username='api-test',
+            password='clave-segura-123',
+        )
+
+    def _auth_headers(self):
+        response = self.client.post(
+            '/api/token/',
+            {'username': 'api-test', 'password': 'clave-segura-123'},
+            content_type='application/json',
+        )
+        self.assertEqual(response.status_code, 200)
+        return {'HTTP_AUTHORIZATION': f"Bearer {response.json()['access']}"}
+
+    def test_obtener_y_refrescar_tokens_jwt(self):
+        response = self.client.post(
+            '/api/token/',
+            {'username': 'api-test', 'password': 'clave-segura-123'},
+            content_type='application/json',
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('access', response.json())
+        self.assertIn('refresh', response.json())
+
+        refresh_token = response.json()['refresh']
+        refresh_response = self.client.post(
+            '/api/token/refresh/',
+            {'refresh': refresh_token},
+            content_type='application/json',
+        )
+
+        self.assertEqual(refresh_response.status_code, 200)
+        self.assertIn('access', refresh_response.json())
+        self.assertIn('refresh', refresh_response.json())
+
+        reused_refresh_response = self.client.post(
+            '/api/token/refresh/',
+            {'refresh': refresh_token},
+            content_type='application/json',
+        )
+        self.assertEqual(reused_refresh_response.status_code, 401)
 
     def test_listado_devuelve_productos_en_json(self):
         response = self.client.get('/api/productos/')
@@ -78,6 +120,13 @@ class ProductoAPITests(TestCase):
         self.assertEqual(response['Content-Type'], 'application/json')
 
     def test_post_crea_producto(self):
+        unauthorized_response = self.client.post(
+            '/api/productos/',
+            {},
+            content_type='application/json',
+        )
+        self.assertEqual(unauthorized_response.status_code, 401)
+
         response = self.client.post(
             '/api/productos/',
             {
@@ -87,6 +136,7 @@ class ProductoAPITests(TestCase):
                 'stock': 8,
             },
             content_type='application/json',
+            **self._auth_headers(),
         )
 
         self.assertEqual(response.status_code, 201)
@@ -102,6 +152,7 @@ class ProductoAPITests(TestCase):
                 'stock': 4,
             },
             content_type='application/json',
+            **self._auth_headers(),
         )
 
         self.assertEqual(put_response.status_code, 200)
@@ -112,6 +163,7 @@ class ProductoAPITests(TestCase):
             f'/api/productos/{self.producto.pk}/',
             {'stock': 2},
             content_type='application/json',
+            **self._auth_headers(),
         )
 
         self.assertEqual(patch_response.status_code, 200)
@@ -119,12 +171,16 @@ class ProductoAPITests(TestCase):
         self.assertEqual(self.producto.stock, 2)
 
     def test_delete_elimina_producto(self):
-        response = self.client.delete(f'/api/productos/{self.producto.pk}/')
+        response = self.client.delete(
+            f'/api/productos/{self.producto.pk}/',
+            **self._auth_headers(),
+        )
 
         self.assertEqual(response.status_code, 204)
         self.assertFalse(Producto.objects.filter(pk=self.producto.pk).exists())
 
     def test_post_rechaza_datos_invalidos(self):
+        auth_headers = self._auth_headers()
         datos_invalidos = (
             {'nombre': 'X', 'categoria': 'Herramientas', 'precio': -1, 'stock': 1},
             {'nombre': 'X', 'categoria': 'Herramientas', 'precio': 1, 'stock': -1},
@@ -139,6 +195,7 @@ class ProductoAPITests(TestCase):
                     '/api/productos/',
                     datos,
                     content_type='application/json',
+                    **auth_headers,
                 )
                 self.assertEqual(response.status_code, 400)
                 self.assertEqual(response['Content-Type'], 'application/json')
@@ -153,11 +210,13 @@ class ProductoAPITests(TestCase):
                 'stock': 5,
             },
             content_type='application/json',
+            **self._auth_headers(),
         )
         patch_response = self.client.patch(
             f'/api/productos/{self.producto.pk}/',
             {'stock': -1},
             content_type='application/json',
+            **self._auth_headers(),
         )
 
         self.assertEqual(put_response.status_code, 400)
@@ -165,6 +224,28 @@ class ProductoAPITests(TestCase):
         self.producto.refresh_from_db()
         self.assertEqual(self.producto.precio, 25000)
         self.assertEqual(self.producto.stock, 5)
+
+    def test_metodos_de_escritura_rechazan_sin_jwt_valido(self):
+        ruta_detalle = f'/api/productos/{self.producto.pk}/'
+        solicitudes = (
+            ('POST', self.client.post('/api/productos/', {}, content_type='application/json')),
+            ('PUT', self.client.put(ruta_detalle, {}, content_type='application/json')),
+            ('PATCH', self.client.patch(ruta_detalle, {}, content_type='application/json')),
+            ('DELETE', self.client.delete(ruta_detalle)),
+        )
+
+        for metodo, respuesta in solicitudes:
+            with self.subTest(metodo=metodo):
+                self.assertEqual(respuesta.status_code, 401)
+                self.assertEqual(respuesta['Content-Type'], 'application/json')
+
+        invalid_token_response = self.client.post(
+            '/api/productos/',
+            {},
+            content_type='application/json',
+            HTTP_AUTHORIZATION='Bearer token-invalido',
+        )
+        self.assertEqual(invalid_token_response.status_code, 401)
 
 
 class ContactoClienteTests(TestCase):
