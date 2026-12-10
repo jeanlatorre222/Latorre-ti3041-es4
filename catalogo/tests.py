@@ -48,6 +48,36 @@ class HomePageTests(TestCase):
         self.assertContains(response, 'home-page')
 
 
+class ProductoAPITests(TestCase):
+    def setUp(self):
+        self.producto = Producto.objects.create(
+            nombre='Taladro',
+            categoria='Herramientas',
+            precio=25000,
+            stock=5,
+        )
+
+    def test_listado_devuelve_productos_en_json(self):
+        response = self.client.get('/api/productos/')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response['Content-Type'], 'application/json')
+        self.assertEqual(response.json()[0]['nombre'], 'Taladro')
+
+    def test_detalle_devuelve_producto_en_json(self):
+        response = self.client.get(f'/api/productos/{self.producto.pk}/')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response['Content-Type'], 'application/json')
+        self.assertEqual(response.json()['id'], self.producto.pk)
+
+    def test_detalle_inexistente_devuelve_404_en_json(self):
+        response = self.client.get('/api/productos/99999/')
+
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response['Content-Type'], 'application/json')
+
+
 class ContactoClienteTests(TestCase):
     def test_contacto_actualiza_y_muestra_contador_de_visitas_en_sesion(self):
         response = self.client.get(reverse('contacto_cliente'))

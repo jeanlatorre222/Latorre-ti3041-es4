@@ -21,6 +21,7 @@ from catalogo import views as catalogo_views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('api/', include('catalogo.api_urls')),
     path('perfil/', catalogo_views.perfil_view, name='perfil'),
     path('', include('catalogo.urls')),
 ]
