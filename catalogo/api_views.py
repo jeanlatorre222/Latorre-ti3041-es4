@@ -1,14 +1,14 @@
-from rest_framework.generics import ListAPIView, RetrieveAPIView
+from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIView
 
 from .models import Producto
 from .serializers import ProductoSerializer
 
 
-class ProductoListAPIView(ListAPIView):
+class ProductoListAPIView(ListCreateAPIView):
     queryset = Producto.objects.all()
     serializer_class = ProductoSerializer
 
 
-class ProductoDetailAPIView(RetrieveAPIView):
+class ProductoDetailAPIView(RetrieveUpdateDestroyAPIView):
     queryset = Producto.objects.all()
     serializer_class = ProductoSerializer

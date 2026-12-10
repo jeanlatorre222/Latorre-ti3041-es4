@@ -77,6 +77,95 @@ class ProductoAPITests(TestCase):
         self.assertEqual(response.status_code, 404)
         self.assertEqual(response['Content-Type'], 'application/json')
 
+    def test_post_crea_producto(self):
+        response = self.client.post(
+            '/api/productos/',
+            {
+                'nombre': 'Martillo',
+                'categoria': 'Herramientas',
+                'precio': 12000,
+                'stock': 8,
+            },
+            content_type='application/json',
+        )
+
+        self.assertEqual(response.status_code, 201)
+        self.assertTrue(Producto.objects.filter(nombre='Martillo').exists())
+
+    def test_put_y_patch_actualizan_producto(self):
+        put_response = self.client.put(
+            f'/api/productos/{self.producto.pk}/',
+            {
+                'nombre': 'Taladro actualizado',
+                'categoria': 'Herramientas eléctricas',
+                'precio': 30000,
+                'stock': 4,
+            },
+            content_type='application/json',
+        )
+
+        self.assertEqual(put_response.status_code, 200)
+        self.producto.refresh_from_db()
+        self.assertEqual(self.producto.nombre, 'Taladro actualizado')
+
+        patch_response = self.client.patch(
+            f'/api/productos/{self.producto.pk}/',
+            {'stock': 2},
+            content_type='application/json',
+        )
+
+        self.assertEqual(patch_response.status_code, 200)
+        self.producto.refresh_from_db()
+        self.assertEqual(self.producto.stock, 2)
+
+    def test_delete_elimina_producto(self):
+        response = self.client.delete(f'/api/productos/{self.producto.pk}/')
+
+        self.assertEqual(response.status_code, 204)
+        self.assertFalse(Producto.objects.filter(pk=self.producto.pk).exists())
+
+    def test_post_rechaza_datos_invalidos(self):
+        datos_invalidos = (
+            {'nombre': 'X', 'categoria': 'Herramientas', 'precio': -1, 'stock': 1},
+            {'nombre': 'X', 'categoria': 'Herramientas', 'precio': 1, 'stock': -1},
+            {'nombre': ' ', 'categoria': 'Herramientas', 'precio': 1, 'stock': 1},
+            {'nombre': 'X', 'categoria': '', 'precio': 1, 'stock': 1},
+            {'nombre': 'X', 'categoria': 'Herramientas', 'precio': '', 'stock': 1},
+            {'nombre': 'X', 'categoria': 'Herramientas', 'precio': 1, 'stock': ''},
+        )
+        for datos in datos_invalidos:
+            with self.subTest(datos=datos):
+                response = self.client.post(
+                    '/api/productos/',
+                    datos,
+                    content_type='application/json',
+                )
+                self.assertEqual(response.status_code, 400)
+                self.assertEqual(response['Content-Type'], 'application/json')
+
+    def test_put_y_patch_rechazan_valores_negativos(self):
+        put_response = self.client.put(
+            f'/api/productos/{self.producto.pk}/',
+            {
+                'nombre': 'Taladro',
+                'categoria': 'Herramientas',
+                'precio': -1,
+                'stock': 5,
+            },
+            content_type='application/json',
+        )
+        patch_response = self.client.patch(
+            f'/api/productos/{self.producto.pk}/',
+            {'stock': -1},
+            content_type='application/json',
+        )
+
+        self.assertEqual(put_response.status_code, 400)
+        self.assertEqual(patch_response.status_code, 400)
+        self.producto.refresh_from_db()
+        self.assertEqual(self.producto.precio, 25000)
+        self.assertEqual(self.producto.stock, 5)
+
 
 class ContactoClienteTests(TestCase):
     def test_contacto_actualiza_y_muestra_contador_de_visitas_en_sesion(self):
